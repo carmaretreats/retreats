@@ -1,0 +1,37 @@
+---
+// Schmale Leiste ganz oben, solange die Aktion läuft (siehe lib/aktion.js).
+import { aktion as a } from '../lib/inhalt.js';
+import { fill } from '../lib/aktion.js';
+const { angebot = null } = Astro.props;
+---
+{angebot && (
+  <div class="aktion-leiste" data-aktion data-aktion-bis={angebot.tag}>
+    <p>
+      <span>{fill(a.leiste, angebot.vars)}</span>
+      <a href="#kontakt" data-retreat={angebot.retreat} data-room={angebot.zimmer} data-code={angebot.code}>{a.leisteLink}</a>
+    </p>
+  </div>
+)}
+
+<style>
+  .aktion-leiste {
+    padding: 10px 20px;
+    text-align: center;
+    color: var(--creme);
+    background: var(--terra) url("/media/img/terra-paper.jpg") center / cover;
+    font-family: var(--label);
+    font-size: var(--fs-nav);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+  .aktion-leiste p { margin: 0; }
+  .aktion-leiste a {
+    margin-left: 10px;
+    white-space: nowrap;
+    color: inherit;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+  }
+  .aktion-leiste a:hover { opacity: 0.8; }
+</style>

@@ -11,6 +11,7 @@ const input = z.object({
   retreat: z.string().trim().max(120).optional().default(''),
   room: z.string().trim().max(120).optional().default(''),
   message: z.string().trim().max(4000).optional().default(''),
+  code: z.string().trim().max(40).optional().default(''),
 });
 
 export const POST: APIRoute = async ({ request, url }) => {

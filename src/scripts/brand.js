@@ -128,12 +128,20 @@ if (modal) {
     }
   };
 
-  const open = (retreat) => {
+  // Der Aktions-Link kann zusätzlich Zimmer und Aktionscode vorwählen (data-room, data-code)
+  const open = (retreat, { room, code } = {}) => {
     modal.classList.remove("sent");
     if (retreat) {
       const r = modal.querySelector(`[name="retreat"][value="${retreat}"]`);
       if (r && !r.disabled) r.checked = true;
     }
+    syncRooms();
+    if (room) {
+      const z = [...modal.querySelectorAll('[name="room"]')].find((inp) => inp.value === room);
+      if (z && !z.disabled) z.checked = true;
+    }
+    const codeField = modal.querySelector('[name="code"]');
+    if (code && codeField && !codeField.value) codeField.value = code;
     show(0);
     modal.showModal();
   };
@@ -143,7 +151,7 @@ if (modal) {
       e.preventDefault();
       // Modal links must not reach Lenis' anchor navigation handler.
       e.stopPropagation();
-      open(a.dataset.retreat);
+      open(a.dataset.retreat, a.dataset);
     });
   });
 
@@ -169,6 +177,7 @@ if (modal) {
         retreat: modal.querySelector('[name="retreat"]:checked').value,
         room: modal.querySelector('[name="room"]:checked').value,
         message: modal.querySelector('[name="message"]').value,
+        code: modal.querySelector('[name="code"]')?.value ?? "",
       });
       // Retreat, Zimmer und Name landen als Referenz an der Stripe-Zahlung
       const pay = modal.querySelector("[data-pay]");
@@ -278,6 +287,55 @@ if (modal) {
     if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
   });
   slidesEl.addEventListener("pointercancel", () => (startX = null));
+})();
+
+// Aktions-Popup (Weihnachtsrabatt): einmal pro Sitzung, erst nach dem Intro, nie über einem
+// anderen Fenster. Läuft die Seite über das Enddatum hinaus offen, blendet sie alles aus.
+(() => {
+  const berlinTag = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dlg = document.getElementById("aktion");
+  const bis = (document.querySelector("[data-aktion-bis]") || {}).dataset?.aktionBis;
+  if (bis && berlinTag() > bis) {
+    document.documentElement.classList.add("aktion-vorbei");
+    dlg?.remove();
+    return;
+  }
+  if (!dlg) return;
+  const key = "aktion-popup-seen";
+  const seen = () => {
+    try {
+      sessionStorage.setItem(key, "1");
+    } catch {}
+  };
+  try {
+    if (sessionStorage.getItem(key)) return;
+  } catch {}
+
+  dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+  dlg.querySelector("[data-aktion-cta]")?.addEventListener("click", () => dlg.close());
+  // wer von sich aus bucht, braucht das Popup nicht mehr
+  document.addEventListener("click", (e) => e.target.closest?.('a[href="#kontakt"]') && seen(), true);
+
+  let tries = 0;
+  const tryShow = () => {
+    try {
+      if (sessionStorage.getItem(key)) return;
+    } catch {}
+    // auch nicht über dem Cookie-Banner: erst darf die Einwilligung beantwortet werden
+    const cmp = document.getElementById("cmpbox");
+    const cmpOffen = cmp && (cmp.offsetWidth || cmp.offsetHeight);
+    const busy = document.querySelector("dialog[open]") || document.documentElement.classList.contains("intro") || cmpOffen;
+    if (busy) {
+      if (++tries < 20) setTimeout(tryShow, 4000);
+      return;
+    }
+    dlg.showModal();
+    seen();
+  };
+  setTimeout(tryShow, 9000);
 })();
 
 // newsletter popup

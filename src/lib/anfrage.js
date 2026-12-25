@@ -1,4 +1,6 @@
 import { bookingRef } from './retreats.js';
+import { aktionAktiv, bisText } from './aktion.js';
+import aktion from '../content/seite/aktion.json' with { type: 'json' };
 
 const RESEND = 'https://api.resend.com/emails';
 const FROM = 'CARMA Retreats <retreats@carma-retreats.com>';
@@ -57,10 +59,13 @@ const toText = (html) => html
   .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
   .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
-export function buildMails({ kind, name, email, phone, retreat, room, message }) {
+export function buildMails({ kind, name, email, phone, retreat, room, message, code = '' }, now = new Date()) {
   const isBooking = kind === 'booking';
   const who = name || email;
-  const details = table([['Name', name], ['E-Mail', email], ['Telefon / WhatsApp', phone], ['Retreat', retreat], ['Zimmer', room], [isBooking ? 'Nachricht' : 'Frage', message]]);
+  // Aktionscode: das Team sieht sofort, ob er zur laufenden Aktion passt
+  const codeOk = Boolean(code) && aktionAktiv(aktion, now) && code.toUpperCase() === String(aktion.code ?? '').trim().toUpperCase();
+  const codeLead = code && isBooking ? `${code} · ${codeOk ? 'gültig, Rabatt gewähren' : 'passt nicht zur laufenden Aktion'}` : '';
+  const details = table([['Name', name], ['E-Mail', email], ['Telefon / WhatsApp', phone], ['Retreat', retreat], ['Zimmer', room], ['Aktionscode', codeLead], [isBooking ? 'Nachricht' : 'Frage', message]]);
 
   const leadHtml = layout({
     label: isBooking ? 'Buchungsanfrage' : 'Frage über die Website',
@@ -82,7 +87,8 @@ export function buildMails({ kind, name, email, phone, retreat, room, message })
         headline: 'Danke für deine Anfrage, <em>wir freuen uns.</em>',
         body: `<p style="${T.p}">${greeting}</p>
 <p style="${T.p}">wie schön, dass du dir eine Auszeit mit uns in Sri Lanka gönnen möchtest. Deine Anfrage ist bei uns angekommen, wir melden uns gern und meist noch am selben Tag bei dir.</p>
-${table([['Retreat', retreat], ['Zimmer', room && room !== 'Noch unsicher' ? room : 'Noch offen, wir beraten dich'], ['Nachricht', message]])}
+${table([['Retreat', retreat], ['Zimmer', room && room !== 'Noch unsicher' ? room : 'Noch offen, wir beraten dich'], ['Aktionscode', codeOk ? code : ''], ['Nachricht', message]])}
+${codeOk ? `<p style="${T.p}"><strong>Dein Weihnachtsrabatt:</strong> ${Number(aktion.prozent)} % auf den Gesamtpreis, wenn deine Anzahlung bis zum ${esc(bisText(aktion.gueltigBis))} bei uns eingegangen ist.</p>` : ''}
 <p style="${T.note}">Dein Platz ist damit noch nicht reserviert, verbindlich wird er mit der Anzahlung. Wenn du dir schon sicher bist, kannst du sie gleich hier leisten. Sonst warte einfach entspannt auf unsere Antwort.</p>
 <p style="${T.note}">Mit der Anzahlung akzeptierst du unsere <a href="${SITE}/uploads/carma-agb.pdf" style="color:#9a4736">AGB</a>.</p>
 <p style="margin:24px 0 0">Bis bald,<br>Carmen &amp; Mareen</p>`,
