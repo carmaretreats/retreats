@@ -222,6 +222,24 @@ collections:
           - { label: "Anzahlungs-Link (Stripe)", name: "anzahlungLink", widget: "string" }
           - { label: "AGB (PDF)", name: "agb", widget: "file" }
 
+      - name: "aktion"
+        label: "Aktion · Rabatt auf Zeit (Popup, Leiste, Preise)"
+        file: "src/content/seite/aktion.json"
+        format: "json"
+        fields:
+          - { label: "Aktion anzeigen", name: "aktiv", widget: "boolean", default: true, hint: "Ausschalten blendet Popup, Leiste und Aktionspreise sofort aus. Nach dem Enddatum verschwindet alles von selbst, ein Neu-Veröffentlichen ist nicht nötig." }
+          - { label: "Letzter Tag der Aktion", name: "gueltigBis", widget: "string", pattern: ['^\d{4}-\d{2}-\d{2}$', "Bitte so schreiben: 2026-12-31 (Jahr-Monat-Tag)"], hint: "Format 2026-12-31. Bis 23:59 Uhr deutscher Zeit gilt der Rabatt, ab 0:00 Uhr des nächsten Tages gelten wieder die normalen Preise." }
+          - { label: "Rabatt in Prozent", name: "prozent", widget: "number", value_type: "int", min: 1, max: 90, default: 10 }
+          - { label: "Stichwort (Aktionscode)", name: "code", widget: "string", hint: "Gäste schreiben es bei der Anfrage in das Feld Aktionscode, über das Popup ist es vorausgefüllt." }
+          - { label: "Leiste ganz oben", name: "leiste", widget: "string", hint: "Platzhalter: {prozent}, {ersparnis}, {bis}, {code}, {retreat}. Die Ersparnis wird aus dem Preis des günstigsten freien Zimmers berechnet." }
+          - { label: "Leiste: Link-Text", name: "leisteLink", widget: "string" }
+          - { label: "Popup: kleine Überschrift", name: "popupLabel", widget: "string" }
+          - { label: "Popup: Überschrift", name: "popupTitel", widget: "string", hint: 'Kursiv: Wörter in Sternchen setzen. Platzhalter wie in der Leiste.' }
+          - { label: "Popup: Text", name: "popupText", widget: "text" }
+          - { label: "Popup: Button", name: "popupButton", widget: "string" }
+          - { label: "Popup: Link zum Schließen", name: "popupSpaeter", widget: "string" }
+          - { label: "Hinweis im Buchungsfenster", name: "hinweis", widget: "string", hint: "Erscheint bei Zimmern und im Danke-Fenster, solange die Aktion läuft." }
+
       - name: "slogan"
         label: "12 · Fern von allem"
         file: "src/content/seite/slogan.json"

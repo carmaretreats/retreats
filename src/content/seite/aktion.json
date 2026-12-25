@@ -1,0 +1,14 @@
+{
+  "aktiv": true,
+  "gueltigBis": "2026-12-31",
+  "prozent": 10,
+  "code": "WEIHNACHTEN",
+  "leiste": "{prozent} % Weihnachtsrabatt: Spare {ersparnis} Euro. Anzahlung bis {bis}.",
+  "leisteLink": "Jetzt sichern",
+  "popupLabel": "Weihnachtsrabatt",
+  "popupTitel": "Spare *{ersparnis} Euro.*",
+  "popupText": "{prozent} % Weihnachtsrabatt auf den Gesamtpreis für unser Retreat vom {retreat}. Gilt bei Anzahlung bis {bis} und mit dem Stichwort {code}.",
+  "popupButton": "Platz mit Rabatt sichern",
+  "popupSpaeter": "Später",
+  "hinweis": "Weihnachtsrabatt: {prozent} % auf den Gesamtpreis bei Anzahlung bis {bis}."
+}

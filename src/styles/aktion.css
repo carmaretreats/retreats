@@ -1,0 +1,33 @@
+/* Aktion (Weihnachtsrabatt): Preise, Hinweise und Aktionscode-Feld.
+   Das Skript in brand.js setzt <html class="aktion-vorbei">, falls die Seite über das
+   Enddatum hinaus geöffnet bleibt. Dann verschwindet alles Aktions-Markup und die
+   durchgestrichenen Normalpreise gelten wieder. */
+.aktion-vorbei [data-aktion] { display: none !important; }
+.aktion-vorbei [data-aktion-alt] { text-decoration: none; opacity: 1; }
+
+[data-aktion-alt] { opacity: 0.55; }
+[data-aktion] strong, strong[data-aktion] { font-weight: 600; }
+
+/* Gesamtpreis unter dem Zimmernamen */
+.roomlist .gesamt {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: rgba(53, 42, 31, 0.6);
+}
+.roomlist .gesamt strong { color: var(--terra); }
+
+/* Hinweis unter der Zimmerliste */
+.aktion-hinweis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  color: var(--terra);
+}
+.aktion-hinweis span { color: rgba(53, 42, 31, 0.7); font-size: var(--fs-s); }
+
+/* Buchungsfenster */
+.modal .option .price s { margin-right: 6px; }
+.modal .fine.aktion-fine { color: var(--terra); }

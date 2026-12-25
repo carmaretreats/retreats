@@ -20,11 +20,17 @@ import BookingModal from '../../components/BookingModal.astro';
 import WhatsAppButton from '../../components/WhatsAppButton.astro';
 import AskModal from '../../components/AskModal.astro';
 import NewsletterModal from '../../components/NewsletterModal.astro';
-import { ueberUns } from '../../lib/inhalt.js';
+import AktionsLeiste from '../../components/AktionsLeiste.astro';
+import AktionPopup from '../../components/AktionPopup.astro';
+import { ueberUns, unterkunft, retreats, aktion } from '../../lib/inhalt.js';
+import { angebot as berechneAngebot } from '../../lib/aktion.js';
 import { loadAvailability } from '../../lib/verfuegbarkeit.js';
 const availability = await loadAvailability(process.env.AVAILABILITY_SHEET_URL || import.meta.env.AVAILABILITY_SHEET_URL);
+// Laufende Rabatt-Aktion (CMS: Aktion), null sobald sie endet oder nichts mehr frei ist
+const angebot = berechneAngebot({ aktion, retreats: retreats.retreats, zimmer: unterkunft.zimmer, gebuehr: unterkunft.retreatgebuehr, availability });
 ---
 <Layout>
+  <AktionsLeiste slot="top" angebot={angebot} />
   <IntroStage />
   <main>
     <Hero />
@@ -35,7 +41,7 @@ const availability = await loadAvailability(process.env.AVAILABILITY_SHEET_URL |
     <RetreatHighlights />
     <NextRetreats />
     <EinTag />
-    <UnterkunftPreise availability={availability} />
+    <UnterkunftPreise availability={availability} angebot={angebot} />
     <HostsSection />
     {ueberUns.personen.map((p, i) => (
       <>
@@ -50,7 +56,8 @@ const availability = await loadAvailability(process.env.AVAILABILITY_SHEET_URL |
     <FaqAccordion />
   </main>
   <WhatsAppButton />
-  <BookingModal availability={availability} />
+  <BookingModal availability={availability} angebot={angebot} />
+  <AktionPopup angebot={angebot} />
   <AskModal />
   <NewsletterModal />
 </Layout>

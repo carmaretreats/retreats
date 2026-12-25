@@ -1,8 +1,11 @@
 ---
 import { freeSlots } from '../lib/verfuegbarkeit.js';
 import { RETREATS, ROOMS } from '../lib/retreats.js';
-import { retreats, unterkunft, buchung as b, format, euro, gesamtpreis, pos } from '../lib/inhalt.js';
-const { availability = null } = Astro.props;
+import { retreats, unterkunft, buchung as b, aktion as akt, format, euro, gesamtpreis, pos } from '../lib/inhalt.js';
+import { fill } from '../lib/aktion.js';
+const { availability = null, angebot = null } = Astro.props;
+// Mit Aktion steht der Normalpreis durchgestrichen vor dem Aktionspreis (siehe styles/aktion.css)
+const abAktion = angebot ? Math.min(...unterkunft.zimmer.map((z) => angebot.preise[z.name].preis)) : null;
 // Ausgebuchte Zimmer je Retreat, das Skript sperrt sie im Zimmer-Schritt
 const full = Object.fromEntries(RETREATS.map((r) => [r, ROOMS.filter((z) => freeSlots(availability, r, z) === 0)]));
 const abPreis = Math.min(...unterkunft.zimmer.map(gesamtpreis));
@@ -20,7 +23,7 @@ const first = Math.max(0, retreats.retreats.findIndex((r) => !r.ausgebucht));
     <div class="panel on">
       <div class="options">
         {retreats.retreats.map((r, i) => (
-          <label class:list={['option', { full: r.ausgebucht }]}><input type="radio" name="retreat" value={r.datum} checked={i === first} disabled={r.ausgebucht}><img src={r.buchungsbild || r.bild} alt=""><span class="txt"><span>{r.datum}</span></span><span class="price">ab {euro(abPreis)}</span></label>
+          <label class:list={['option', { full: r.ausgebucht }]}><input type="radio" name="retreat" value={r.datum} checked={i === first} disabled={r.ausgebucht}><img src={r.buchungsbild || r.bild} alt=""><span class="txt"><span>{r.datum}</span></span><span class="price">ab {angebot ? <><s data-aktion-alt>{euro(abPreis)}</s><strong data-aktion>{euro(abAktion)}</strong></> : euro(abPreis)}</span></label>
         ))}
       </div>
     </div>
@@ -28,11 +31,12 @@ const first = Math.max(0, retreats.retreats.findIndex((r) => !r.ausgebucht));
     <div class="panel">
       <div class="options">
         {unterkunft.zimmer.map((z, i) => (
-          <label class="option"><input type="radio" name="room" value={z.name} checked={i === 0}><img src={z.bilder[0]} alt="" style={pos(z)}><span class="txt"><span>{z.name}</span></span><span class="price">{euro(gesamtpreis(z))}</span></label>
+          <label class="option"><input type="radio" name="room" value={z.name} checked={i === 0}><img src={z.bilder[0]} alt="" style={pos(z)}><span class="txt"><span>{z.name}</span></span><span class="price">{angebot ? <><s data-aktion-alt>{euro(gesamtpreis(z))}</s><strong data-aktion>{euro(angebot.preise[z.name].preis)}</strong></> : euro(gesamtpreis(z))}</span></label>
         ))}
         <label class="option"><input type="radio" name="room" value="Noch unsicher"><span class="thumb-gap"></span><span class="txt"><span>Noch unsicher</span></span><span class="price">Wir beraten dich</span></label>
       </div>
       <span class="fine">{b.preisHinweis}</span>
+      {angebot && <span class="fine aktion-fine" data-aktion>{fill(akt.hinweis, angebot.vars)}</span>}
     </div>
 
     <div class="panel">
@@ -46,6 +50,9 @@ const first = Math.max(0, retreats.retreats.findIndex((r) => !r.ausgebucht));
       </div>
       <label class="field"><span class="label">Telefon / WhatsApp</span><input type="tel" name="phone" placeholder="Optional, mit Ländervorwahl, z. B. +49 …" autocomplete="tel"></label>
       <label class="field"><span class="label">Nachricht</span><textarea name="message" placeholder="Optional"></textarea></label>
+      {angebot && angebot.code && (
+        <label class="field" data-aktion><span class="label">Aktionscode</span><input type="text" name="code" placeholder={`Optional, z. B. ${angebot.code}`} autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      )}
       <p class="body status" data-status role="alert"></p>
     </div>
 
@@ -58,6 +65,7 @@ const first = Math.max(0, retreats.retreats.findIndex((r) => !r.ausgebucht));
       <h3 class="h1" style="font-size:var(--fs-m)" set:html={format(b.dankeTitel)} />
       <p class="body">{b.dankeText}</p>
       <p class="body note">{b.dankeHinweis}</p>
+      {angebot && <p class="body note" data-aktion>{fill(akt.hinweis, angebot.vars)}</p>}
       <label class="agb-check"><input type="checkbox" data-agb><span>Ich habe die <a href={b.agb} target="_blank" rel="noopener">AGB</a> gelesen und bin damit einverstanden.</span></label>
       <div class="nav">
         <button type="button" class="link ghost" data-close>Erst mal abwarten</button>

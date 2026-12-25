@@ -2,6 +2,7 @@
 import { SEO } from "astro-seo";
 import '../styles/global.css';
 import '../styles/brand.css';
+import '../styles/aktion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { allgemein } from '../lib/inhalt.js';
@@ -68,6 +69,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <script>
       import '../scripts/smooth-scroll.js';
     </script>
+    <slot name="top" />
     <Header />
     <slot />
     <Footer />

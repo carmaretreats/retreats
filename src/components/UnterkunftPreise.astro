@@ -1,8 +1,9 @@
 ---
 import { bookingFaqs } from '../lib/faq.js';
 import { freeSlots } from '../lib/verfuegbarkeit.js';
-import { unterkunft as u, retreats, format, euro, ortKurz, pos } from '../lib/inhalt.js';
-const { availability = null } = Astro.props;
+import { unterkunft as u, retreats, aktion as akt, format, euro, ortKurz, pos, gesamtpreis } from '../lib/inhalt.js';
+import { fill } from '../lib/aktion.js';
+const { availability = null, angebot = null } = Astro.props;
 
 const dates = retreats.retreats.map((r) => ({
   datum: r.datum,
@@ -29,7 +30,15 @@ const soldOut = (room) => {
           <button class="thumb" type="button" data-photos={JSON.stringify(r.bilder)} data-title={r.name} aria-label={`Fotos ansehen: ${r.name}`}>
             <img src={r.bilder[0]} alt="" style={pos(r)} />
           </button>
-          <div class="txt"><span>{r.name}</span>{soldOut(r.name) && <span class="soldout">{soldOut(r.name)}</span>}</div>
+          <div class="txt">
+            <span>{r.name}</span>
+            {soldOut(r.name) && <span class="soldout">{soldOut(r.name)}</span>}
+            {soldOut(r.name) !== 'Ausgebucht' && (
+              <small class="gesamt">Gesamtpreis {angebot
+                ? <><s data-aktion-alt>{euro(gesamtpreis(r))}</s> <strong data-aktion>{euro(angebot.preise[r.name].preis)}</strong></>
+                : euro(gesamtpreis(r))}</small>
+            )}
+          </div>
           <span class="price">{euro(r.preis)}</span>
         </div>
       ))}
@@ -38,6 +47,12 @@ const soldOut = (room) => {
       <span>Dazu kommt die Retreatgebühr</span>
       <span class="fee-price">{euro(u.retreatgebuehr)} pro Person</span>
     </div>
+    {angebot && (
+      <div class="aktion-hinweis" data-aktion>
+        <strong>{fill(akt.leiste, angebot.vars)}</strong>
+        <span>{[angebot.knapp, angebot.code && `Stichwort ${angebot.code}`].filter(Boolean).join(' · ')}</span>
+      </div>
+    )}
     <div class="faq">
       {bookingFaqs.map(f => (
         <details>

@@ -13,8 +13,9 @@ import buchung from '../content/seite/buchung.json';
 import slogan from '../content/seite/slogan.json';
 import faq from '../content/seite/faq.json';
 import allgemein from '../content/seite/allgemein.json';
+import aktion from '../content/seite/aktion.json';
 
-export { kopfbereich, stellDirVor, retreats, highlights, retreatInfos, tagesablauf, unterkunft, ueberUns, stimmen, galerie, buchung, slogan, faq, allgemein };
+export { kopfbereich, stellDirVor, retreats, highlights, retreatInfos, tagesablauf, unterkunft, ueberUns, stimmen, galerie, buchung, slogan, faq, allgemein, aktion };
 
 const escape = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
